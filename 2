@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سورة آل عمران - تطبيق المصحف</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* إعدادات الخطوط والمظهر العام الداكن */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #121212; /* لون الخلفية مطابق للصورة تماماً */
+            color: #E0E0E0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            align-items: center;
+        }
+
+        /* الهيدر العلوي */
+        .header {
+            width: 100%;
+            max-width: 600px;
+            background-color: #121212;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid #2A2A2A;
+            position: fixed;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-title-container {
+            text-align: center;
+        }
+
+        .header-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #FFFFFF;
+        }
+
+        .header-subtitle {
+            font-size: 0.8rem;
+            color: #8A8A8A;
+            margin-top: 2px;
+        }
+
+        .header-icons {
+            display: flex;
+            gap: 18px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: #FFFFFF;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        /* تمييز زر الترجمة عند التفعيل */
+        .icon-btn.active {
+            color: #B392AC;
+        }
+
+        /* منطقة نص القرآن الكريم */
+        .quran-container {
+            width: 100%;
+            max-width: 600px;
+            padding: 100px 24px 160px 24px; /* مساحات للهيدر والمشغل السفلي */
+            overflow-y: auto;
+            text-align: center;
+        }
+
+        .bismillah {
+            font-size: 1.5rem;
+            color: #FFFFFF;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+        }
+
+        .ayah-block {
+            margin-bottom: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .ayah-text {
+            font-size: 1.45rem;
+            line-height: 2.2;
+            color: #E0E0E0;
+            word-spacing: 2px;
+        }
+
+        .ayah-number {
+            color: #B392AC;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-right: 5px;
+            display: inline-block;
+        }
+
+        /* نمط الترجمة والتفسير الاختياري */
+        .translation {
+            display: none; /* مخفي افتراضياً */
+            font-size: 0.95rem;
+            color: #8A8A8A;
+            margin-top: 8px;
+            line-height: 1.6;
+            padding: 0 15px;
+            text-align: justify;
+            direction: ltr; /* لتنسيق الترجمة الإنجليزية */
+        }
+
+        /* شريط التحكم الصوتي السفلي */
+        .audio-player {
+            width: 100%;
+            max-width: 600px;
+            background-color: #1E1E1E;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            padding: 15px 25px 25px 25px;
+            position: fixed;
+            bottom: 0;
+            z-index: 100;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.3);
+        }
+
+        .player-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .speed-btn {
+            background: none;
+            border: none;
+            color: #8A8A8A;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .main-controls {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .play-pause-btn {
+            width: 46px;
+            height: 46px;
+            background-color: #FFFFFF;
+            border: none;
+            border-radius: 50%;
+            color: #121212;
+            font-size: 1.2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(255,255,255,0.1);
+        }
+
+        .player-footer {
+            text-align: center;
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: #8A8A8A;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-icons">
+            <button class="icon-btn" id="toggleTranslation" title="إظهار/إخفاء الترجمة">
+                <i class="fa-solid fa-language"></i>
+            </button>
+            <button class="icon-btn"><i class="fa-solid fa-headphones"></i></button>
+            <button class="icon-btn"><i class="fa-solid fa-book-open"></i></button>
+        </div>
+
+        <div class="header-title-container">
+            <div class="header-title">آل عمران</div>
+            <div class="header-subtitle">الجزء 3، الصفحة 50</div>
+        </div>
+
+        <button class="icon-btn" onclick="window.history.back()"><i class="fa-solid fa-chevron-left"></i></button>
+    </header>
+
+    <main class="quran-container">
+        <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+
+        <div class="ayah-block">
+            <p class="ayah-text">الم <span class="ayah-number">①</span></p>
+            <div class="translation">Alif-Lam-Mim.</div>
+        </div>
+
+        <div class="ayah-block">
+            <p class="ayah-text">اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ <span class="ayah-number">②</span></p>
+            <div class="translation">Allah! There is no deity except Him, the Ever-Living, the Sustainer of all existence.</div>
+        </div>
+
+        <div class="ayah-block">
+            <p class="ayah-text">نَزَّلَ عَلَيْكَ الْكِتَابَ بِالْحَقِّ مُصَدِّقًا لِّمَا بَيْنَ يَدَيْهِ وَأَنزَلَ التَّوْرَاةَ وَالْإِنجِيلَ <span class="ayah-number">③</span></p>
+            <div class="translation">He has sent down upon you, [O Muhammad], the Book in truth, confirming what was before it. And He revealed the Torah and the Gospel.</div>
+        </div>
+
+        <div class="ayah-block">
+            <p class="ayah-text">مِن قَبْلُ هُدًى لِّلنَّاسِ وَأَنزَلَ الْفُرْقَانَ ۗ إِنَّ الَّذِينَ كَفَرُوا بِآيَاتِ اللَّهِ لَهُمْ عَذَابٌ شَدِيدٌ ۗ وَاللَّهُ عَزِيزٌ ذُو انتِقَامٍ <span class="ayah-number">④</span></p>
+            <div class="translation">Before, as guidance for the people. And He revealed the Qur'an. Indeed, those who disbelieve in the verses of Allah will have a severe punishment.</div>
+        </div>
+    </main>
+
+    <footer class="audio-player">
+        <div class="player-controls">
+            <button class="speed-btn" id="speedBtn">1.0x</button>
+
+            <div class="main-controls">
+                <button class="icon-btn"><i class="fa-solid fa-backward-step"></i></button>
+                <button class="play-pause-btn" id="playBtn"><i class="fa-solid fa-play"></i></button>
+                <button class="icon-btn"><i class="fa-solid fa-forward-step"></i></button>
+            </div>
+
+            <button class="icon-btn" id="loopBtn"><i class="fa-solid fa-repeat"></i></button>
+        </div>
+        
+        <div class="player-footer">
+            <span id="trackName">آل عمران - 4</span>
+        </div>
+    </footer>
+
+    <script>
+        // التحكم في إظهار وإخفاء الترجمة
+        const toggleTranslationBtn = document.getElementById('toggleTranslation');
+        const translations = document.querySelectorAll('.translation');
+
+        toggleTranslationBtn.addEventListener('click', () => {
+            const isVisible = toggleTranslationBtn.classList.toggle('active');
+            translations.forEach(el => {
+                el.style.display = isVisible ? 'block' : 'none';
+            });
+        });
+
+        // تشغيل وإيقاف الصوت (تغيير الأيقونة فقط كمظهر)
+        const playBtn = document.getElementById('playBtn');
+        let isPlaying = false;
+        playBtn.addEventListener('click', () => {
+            isPlaying = !isPlaying;
+            playBtn.innerHTML = isPlaying ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
+        });
+
+        // تغيير السرعة عند الضغط
+        const speedBtn = document.getElementById('speedBtn');
+        const speeds = ['1.0x', '1.25x', '1.5x', '2.0x'];
+        let speedIndex = 0;
+        speedBtn.addEventListener('click', () => {
+            speedIndex = (speedIndex + 1) % speeds.length;
+            speedBtn.innerText = speeds[speedIndex];
+        });
+
+        // تفعيل زر التكرار
+        const loopBtn = document.getElementById('loopBtn');
+        loopBtn.addEventListener('click', () => {
+            loopBtn.classList.toggle('active');
+        });
+    </script>
+</body>
+</html>
